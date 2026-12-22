@@ -4,16 +4,16 @@
 **Project:** GOFAST – Ride-hailing platform for motorbike taxis and taxis in Goma  
 **Sprint:** 02  
 **Retrospective Date:** [AUTHOR INPUT: actual retrospective date]  
-**Sprint Start Date:** 2026-11-23  
-**Sprint End Date:** 2026-11-27  
+**Sprint Start Date:** 2026-12-03  
+**Sprint End Date:** 2026-12-20  
 **Scrum Master:** AMANI MUSAFIRI David  
 **Repository:** https://github.com/dav27-tech/go_fast  
 **GitHub Project:** https://github.com/users/Dav27-tech/projects/2
 
-> Sprint dates are those recorded in the existing Sprint 02 documents. Design
-> artifacts are present in the repository, but the available GitHub issues are
-> labelled SBM-S1 and do not confirm which artifacts were assigned to Sprint 02.
-> Complete the author-input fields from your own records.
+> The Sprint 02 GitHub issues identify the period as 2026-12-03 through
+> 2026-12-20. The eight issue records were created on 2026-12-21. At the
+> 2026-12-21 status check, five were Done and three remained Todo. Personal
+> reflections and the retrospective meeting date require your input.
 
 ---
 
@@ -32,46 +32,44 @@ retrospective.]
 
 **Sprint Goal:**
 
-Produce the design and modelling artifacts of the GOFAST MVP. Confirm this
-wording against the actual Sprint 02 planning agreement.
+Produce the GOFAST use-case, robustness, state, activity and sequence diagrams,
+wireframes, components diagram and relational database model.
 
 **General Assessment:**
 
-The repository contains the design and modelling artifacts listed in
-ACT-SR-002. The available GitHub issues #1–#9 are labelled SBM-S1; the retrieved
-issue details do not confirm Sprint 02 assignments for issues #10–#11. Confirm
-which artifacts were completed during this sprint and add your personal
-assessment.
+As of 2026-12-21, five of the eight Sprint 02 issues were closed as completed;
+the wireframes, components diagram and relational model issues remained Todo.
+All eight issues were created after the period stated in their issue bodies.
+Add your personal assessment and explain the timing if relevant.
 
 **Sprint Completion Rate:**
 
-- Planned Story Points: [AUTHOR INPUT: total from the Sprint 02 backlog]
-- Completed Story Points: [AUTHOR INPUT: completed total]
-- Incomplete Story Points: [AUTHOR INPUT: incomplete total]
-- Completion Rate: [AUTHOR INPUT: calculate completed / planned points]
+- Planned Story Points: Not formally estimated
+- Completed Story Points: Not formally estimated
+- Incomplete Story Points: Not formally estimated
+- Backlog items completed: 5 of 8 (62.5% by issue count, not Story Points)
 
 **Completion Rate Calculation:**
 
-Completion Rate = (Completed Story Points / Planned Story
-Points) * 100
+Story-point completion rate is unavailable because S2 issues were not formally
+estimated.
 
 **Sprint Goal Achievement:**
 
-[AUTHOR INPUT: state whether the Sprint Goal was achieved, based on the actual
-Sprint 02 backlog.]
+Partially achieved at the 2026-12-21 status check: five issues were Done and
+three were Todo. The sprint-period end date recorded in the issues is
+2026-12-20; all eight issue records were created on 2026-12-21.
 
 **Important Accomplishments:**
 
-- Design artifacts produced consistently from a single set of use cases.
-- Wireframes for the passenger, driver and administrator screens.
-- Relational model and components diagram ready to guide the implementation.
+- Issues [#12–#16](sprint-02-issues.md) were closed as completed.
+- Five artifact groups were marked Done in the S2 GitHub board.
 
 **Pending Work:**
 
-- Implementation of the core workflow (accounts and authentication first).
-- Technology stack decision.
+- Complete the three remaining Todo items: [#17](https://github.com/Dav27-tech/Go_Fast/issues/17), [#18](https://github.com/Dav27-tech/Go_Fast/issues/18) and [#19](https://github.com/Dav27-tech/Go_Fast/issues/19).
+- Sprint 03 issues [#20–#25](../sprint-03/sprint-03-issues.md) are open / Todo and cover the backend foundation and authentication.
 - Confirmation of the assumed business-rule values.
-- Check whether open repository issues [#10](https://github.com/Dav27-tech/Go_Fast/issues/10) and [#11](https://github.com/Dav27-tech/Go_Fast/issues/11) belong to Sprint 03; neither has a confirmed sprint assignment.
 
 ## 3. What Went Well?
 
@@ -131,9 +129,9 @@ rather than assigning blame to individual team members.
 
 | ID | Action Item | Related Improvement | Responsible | Due Date |
 |---|---|---|---|---|
-| ACT-001 | Create all Sprint 03 issues with acceptance criteria, priority, estimate and milestone before the first commit. | MEJ-001 | AMANI MUSAFIRI David | [AUTHOR INPUT: due date] |
-| ACT-002 | Deliver the first working increment (registration and login endpoints with automated tests) and show it in the Sprint 03 review. | MEJ-002 | AMANI MUSAFIRI David | [AUTHOR INPUT: due date] |
-| ACT-003 | Select no more than 6 issues for Sprint 03 and check the workload at mid-sprint. | MEJ-003 | AMANI MUSAFIRI David | [AUTHOR INPUT: due date] |
+| ACT-001 | Create all Sprint 03 issues with acceptance criteria, priority, estimate and milestone before the first commit. | MEJ-001 | AMANI MUSAFIRI David | 2026-12-21 |
+| ACT-002 | Deliver the first working increment (registration and login endpoints with automated tests) and show it in the Sprint 03 review. | MEJ-002 | AMANI MUSAFIRI David | 2026-12-25 |
+| ACT-003 | Select no more than 6 issues for Sprint 03 and check the workload at mid-sprint. | MEJ-003 | AMANI MUSAFIRI David | 2026-12-25 |
 
 **Action Item Requirements:**
 
@@ -145,9 +143,9 @@ rather than assigning blame to individual team members.
 
 **Success Criteria:**
 
-The actions are successful if, at the Sprint 03 review, every Sprint 03 issue
-existed before work started, the workload stayed within the 6 selected issues,
-and at least one working, tested functionality is shown.
+The actions are successful if, at the Sprint 03 review, all six planned issues
+are tracked, the workload stays within the agreed sprint capacity, and at least
+one working, tested functionality is shown.
 
 ## 7. Team Agreements and Commitments
 
@@ -187,11 +185,11 @@ and at least one working, tested functionality is shown.
 
 Move from design to implementation with a small, well-defined sprint backlog.
 
-**Proposed Expected Outcome for the Next Sprint (confirm against its backlog):**
+**Expected Outcome for the Next Sprint:**
 
-A planned sprint with measurable issues, delivering the technical foundation
-and the first working functionality (registration, login and role-based
-access).
+Deliver the six S3 backlog items: document the confirmed stack, set up the
+backend environment, create identity migrations, and implement OTP registration,
+login and role-based profile access.
 
 ---
 
