@@ -1,0 +1,49 @@
+{
+  "name": "gofast-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GOFAST modular monolith REST API",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "start": "node dist/server.js",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/app.test.ts tests/auth",
+    "test:db": "vitest run tests/database/identity-schema.test.ts",
+    "test:registration": "vitest run tests/integration/registration.test.ts",
+    "test:login": "vitest run tests/integration/login.test.ts",
+    "test:profile": "vitest run tests/integration/profile.test.ts",
+    "db:migrate": "tsx src/database/migrate.ts up",
+    "db:rollback": "tsx src/database/migrate.ts down",
+    "db:rollback:all": "tsx src/database/migrate.ts down --all",
+    "db:seed": "tsx src/database/seed.ts",
+    "db:migrate:prod": "node dist/database/migrate.js up",
+    "db:rollback:prod": "node dist/database/migrate.js down",
+    "db:seed:prod": "node dist/database/seed.js",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.16.3",
+    "redis": "^5.8.2",
+    "swagger-ui-express": "^5.0.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.3",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^24.3.0",
+    "@types/pg": "^8.15.5",
+    "@types/supertest": "^6.0.3",
+    "@types/swagger-ui-express": "^4.1.8",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^5.1.2"
+  }
+}
