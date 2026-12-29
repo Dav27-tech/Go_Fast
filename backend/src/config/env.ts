@@ -14,6 +14,12 @@ const developmentRedisUrl = "redis://redis:6379";
 const developmentAdminEmail = "admin@gofast.dev";
 const developmentAdminPassword = "GofastAdminDev123!";
 
+const optionalEnvironmentString = z.preprocess(
+  (value) =>
+    typeof value === "string" && value.trim() === "" ? undefined : value,
+  z.string().trim().min(1).optional(),
+);
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -36,6 +42,28 @@ const envSchema = z
       .min(12)
       .refine((password) => Buffer.byteLength(password, "utf8") <= 72)
       .default(developmentAdminPassword),
+    OTP_DELIVERY_PROVIDER: z
+      .enum(["development", "whatsapp"])
+      .default("development"),
+    WHATSAPP_ACCESS_TOKEN: optionalEnvironmentString,
+    WHATSAPP_PHONE_NUMBER_ID: optionalEnvironmentString.pipe(
+      z.string().regex(/^\d+$/).optional(),
+    ),
+    WHATSAPP_GRAPH_API_VERSION: z
+      .string()
+      .regex(/^v\d+\.\d+$/)
+      .default("v27.0"),
+    WHATSAPP_OTP_TEMPLATE_NAME: optionalEnvironmentString.pipe(
+      z.string().regex(/^[a-z0-9_]{1,512}$/).optional(),
+    ),
+    WHATSAPP_OTP_TEMPLATE_LANGUAGE_FR: z
+      .string()
+      .regex(/^[a-z]{2}(?:_[A-Z]{2})?$/)
+      .default("fr"),
+    WHATSAPP_OTP_TEMPLATE_LANGUAGE_EN: z
+      .string()
+      .regex(/^[a-z]{2}(?:_[A-Z]{2})?$/)
+      .default("en_US"),
   })
   .superRefine((env, context) => {
     if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
@@ -55,6 +83,29 @@ const envSchema = z
       context.addIssue({
         code: "custom",
         message: "Authentication secrets must be independently configured",
+      });
+    }
+
+    if (
+      env.OTP_DELIVERY_PROVIDER === "whatsapp" &&
+      (!env.WHATSAPP_ACCESS_TOKEN ||
+        !env.WHATSAPP_PHONE_NUMBER_ID ||
+        !env.WHATSAPP_OTP_TEMPLATE_NAME)
+    ) {
+      context.addIssue({
+        code: "custom",
+        message:
+          "WhatsApp OTP delivery requires an access token, phone number ID, and approved template name",
+      });
+    }
+
+    if (
+      env.NODE_ENV === "production" &&
+      env.OTP_DELIVERY_PROVIDER !== "whatsapp"
+    ) {
+      context.addIssue({
+        code: "custom",
+        message: "Production OTP delivery must use the WhatsApp provider",
       });
     }
 
