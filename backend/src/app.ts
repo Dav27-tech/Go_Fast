@@ -14,6 +14,47 @@ export function createApp(
   const app = express();
 
   app.use(requestLogger);
+  app.use((request, response, next) => {
+    const origin = request.get("origin");
+    if (process.env.NODE_ENV === "production" || !origin) {
+      next();
+      return;
+    }
+
+    let parsedOrigin: URL;
+    try {
+      parsedOrigin = new URL(origin);
+    } catch {
+      next();
+      return;
+    }
+
+    if (
+      !["localhost", "127.0.0.1", "[::1]"].includes(parsedOrigin.hostname) ||
+      !["http:", "https:"].includes(parsedOrigin.protocol)
+    ) {
+      next();
+      return;
+    }
+
+    response.setHeader("Access-Control-Allow-Origin", origin);
+    response.vary("Origin");
+    response.setHeader(
+      "Access-Control-Allow-Methods",
+      "GET, POST, PATCH, DELETE, OPTIONS",
+    );
+    response.setHeader(
+      "Access-Control-Allow-Headers",
+      "Content-Type, Authorization",
+    );
+
+    if (request.method === "OPTIONS") {
+      response.sendStatus(204);
+      return;
+    }
+
+    next();
+  });
   app.use(express.json());
   app.use("/v1/auth", authRouter);
   app.use("/v1/users", userRouter);
