@@ -1,0 +1,18 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "GOFAST mobile (Chrome, dev)",
+      "type": "dart",
+      "request": "launch",
+      "cwd": "${workspaceFolder}/mobile_app",
+      "program": "lib/main.dart",
+      "deviceId": "chrome",
+      "toolArgs": [
+        "--dart-define=API_BASE_URL=http://localhost:3000",
+        "--dart-define=MAP_TILE_URL=https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        "--dart-define=MAP_ATTRIBUTION=© OpenStreetMap contributors"
+      ]
+    }
+  ]
+}
