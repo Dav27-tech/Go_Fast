@@ -98,6 +98,46 @@ If you change the database username, password, or name, keep `DATABASE_URL`
 consistent. Percent-encode reserved characters in credentials embedded in that
 URL.
 
+### WhatsApp OTP delivery
+
+The default `OTP_DELIVERY_PROVIDER=development` writes eligible OTPs to API
+logs for local development. To deliver through Meta, configure the following
+in the ignored local `.env` file and set `OTP_DELIVERY_PROVIDER=whatsapp`:
+
+- `WHATSAPP_ACCESS_TOKEN`: a server-side Meta access token with
+  `whatsapp_business_messaging` permission. Never put this value in
+  `.env.example`, frontend code, or source control.
+- `WHATSAPP_PHONE_NUMBER_ID`: the WhatsApp Business sender's Phone Number ID
+  (the value supplied for GOFAST is `2408951953188963`).
+- `WHATSAPP_GRAPH_API_VERSION`: Graph API version, default `v27.0`.
+- `WHATSAPP_OTP_TEMPLATE_NAME`: the exact name of the approved Meta
+  Authentication template, default `gofast_otp`.
+- `WHATSAPP_OTP_TEMPLATE_LANGUAGE_FR` and
+  `WHATSAPP_OTP_TEMPLATE_LANGUAGE_EN`: the exact locale codes approved for
+  that template, defaulting to `fr` and `en_US`.
+
+Create and get approval for a WhatsApp Authentication template with a
+copy-code/URL button in each configured language. The template must accept the
+OTP in its body and button; GOFAST's OTP expires after five minutes, so make
+the template's stated expiry agree. Meta must have the sender number set up,
+and test recipients may need to be allow-listed. The app must tell users that
+they are opting in to receive GOFAST verification messages on WhatsApp and
+obtain their explicit consent before making either OTP request. Both request
+payloads require `"whatsappOptIn": true`; the API rejects requests that omit
+it. Do not send test OTPs to people who have not opted in.
+
+After configuring a local `.env`, recreate the API so Compose passes the new
+settings:
+
+```sh
+docker compose up -d --build --force-recreate api
+docker compose logs -f api
+```
+
+In WhatsApp mode, provider/network errors return HTTP 503 and the pending OTP
+challenge is invalidated; request cooldown and rate-limit counters remain in
+force. The OTP is never returned by the API or logged in WhatsApp mode.
+
 ## Database setup
 
 The initial SQL migrations enable PostGIS and create `roles`, `users`, and
@@ -282,15 +322,17 @@ generally wrap the payload in `data`; errors use
 field may also be present). `/health` is the exception and returns its status
 object directly.
 
-For registration, call `POST /v1/auth/otp/request` with a name, E.164 phone,
-language (`fr` or `en`), and passenger/driver account type, then call
-`POST /v1/auth/otp/verify` with the phone and six-digit code. OTP codes are
-available only in development API logs (`docker compose logs -f api`); they
-are never returned by the API. Registration creates the account but does not
-issue session tokens. Production OTP delivery is unavailable until an SMS
-provider is integrated.
+For registration, first obtain explicit WhatsApp opt-in, then call
+`POST /v1/auth/otp/request` with a name, E.164 phone, language (`fr` or `en`),
+passenger/driver account type, and `"whatsappOptIn": true`. The code is logged
+only when using the development provider; with the WhatsApp provider it is
+sent through the configured Meta Authentication template. The OTP is never
+returned by the API. Then call `POST /v1/auth/otp/verify` with the phone and
+six-digit code. Registration creates the account but does not issue session
+tokens.
 
-For sign-in, call `POST /v1/auth/login/request`, then
+For sign-in, obtain the user's WhatsApp opt-in and call
+`POST /v1/auth/login/request` with the phone and `"whatsappOptIn": true`, then
 `POST /v1/auth/login/verify`. The successful response contains
 `data.user` and `data.tokens`, including `accessToken` and `refreshToken`.
 Unknown/inactive accounts receive a generic request response and cannot
@@ -333,16 +375,17 @@ Content-Type: application/json
   "fullName": "Amani Example",
   "phone": "+243991234567",
   "language": "fr",
-  "accountType": "passenger"
+  "accountType": "passenger",
+  "whatsappOptIn": true
 }
 ```
 
 `accountType` accepts `passenger` or `driver`; `language` accepts `fr` or `en`,
-and `phone` must use international E.164 format. A successful request returns
-HTTP 202 with expiry and resend timing, but never includes the OTP. In
-development the code is written to the API logs because no SMS provider is
-configured. OTP delivery is disabled in production and requests return HTTP 503
-until an SMS provider is integrated.
+`phone` must use international E.164 format, and the client must show an
+explicit WhatsApp opt-in before setting `whatsappOptIn` to `true`. A successful
+request returns HTTP 202 with expiry and resend timing, but never includes the
+OTP. The development provider writes the code to API logs; the WhatsApp
+provider sends a Meta-approved Authentication template.
 
 Verify the code to create the account:
 
@@ -391,15 +434,17 @@ POST /v1/auth/login/request
 Content-Type: application/json
 
 {
-  "phone": "+243991234567"
+  "phone": "+243991234567",
+  "whatsappOptIn": true
 }
 ```
 
-In development, the endpoint returns the same HTTP 202 response for unknown,
-inactive, or unapproved accounts. Only eligible accounts receive a development
-OTP in API logs; OTP values are never included in the response. In production,
-OTP requests return HTTP 503 until an SMS provider is configured. Submit the
-code to `POST /v1/auth/login/verify` using
+The client must obtain the user's explicit opt-in before sending this request.
+The endpoint returns the same HTTP 202 response for unknown, inactive, or
+unapproved accounts. Only eligible accounts receive an OTP; development mode
+writes it to API logs, while WhatsApp mode sends the account-language Meta
+Authentication template. OTP values are never included in the response.
+Submit the code to `POST /v1/auth/login/verify` using
 `{ "phone": "...", "code": "123456" }`.
 Successful verification returns the user profile and a bearer access token
 (HTTP 200). Invalid, expired, or exhausted OTP challenges return a generic
