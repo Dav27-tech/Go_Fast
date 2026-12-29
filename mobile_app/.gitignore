@@ -45,18 +45,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-/android/.gradle/
-/android/local.properties
-/android/key.properties
-**/.cxx/
-
-# CocoaPods and generated Flutter platform files
-**/Pods/
-**/.symlinks/
-**/ephemeral/
-**/Generated.xcconfig
-**/flutter_export_environment.sh
-**/ServiceDefinitions.json
 
 # Widget Preview related
 .widget_preview/
